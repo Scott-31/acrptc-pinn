@@ -1,0 +1,44 @@
+# experiment outputs (regenerate via run_clean_final_retrain.py)
+# Keep summary_seed*.json + RESULTS_TABLE_OPTIMAL.md for paper reproducibility.
+outputs/tune_acrp/
+outputs/archive_*/
+outputs/*.log
+outputs/*.pid
+outputs/*_STATUS.json
+outputs/presentation/
+outputs/primary_solution_exports.log
+outputs/clean_final_retrain.log
+outputs/rerun_lose_battle.log
+outputs/rescue_lose.log
+
+# paper LaTeX build artifacts (do not upload)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+paper/main_grid.*
+paper/main_indent.*
+paper/main_fixed.*
+paper/main_latest.*
+paper/main_author.*
+paper/main_with_fields.*
+paper/submission_na/*.aux
+paper/submission_na/*.log
+paper/submission_na/*.out
+# compiled PDFs — optional: remove next line if you want PDF on GitHub
+paper/ACRP_PINN_Numerical_Algorithms*.pdf
+paper/main.pdf
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# checkpoints & local archives
+*.pt
+archive_*/

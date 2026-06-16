@@ -1,0 +1,21 @@
+Dear Editor-in-Chief,
+
+We submit the manuscript entitled "Asymmetric Constraint Repair for Gradient Combination in Physics-Informed Neural Networks" for consideration in Numerical Algorithms.
+
+Physics-informed neural networks combine PDE residual and boundary penalties, but the corresponding task gradients frequently conflict. Existing gradient surgery methods (PCGrad, CAGrad) treat both tasks symmetrically. We argue that this symmetry is physically mismatched: the PDE residual is the primary interior objective, whereas boundary terms enforce constraints. Our method, Asymmetric Constraint Repair (ACRP), repairs only the boundary contribution along the PDE direction when a conflict is detected, using a closed-form minimal shrinkage coefficient.
+
+The manuscript contributes (i) a geometry-based gradient combination rule with explicit conflict gating, (ii) a reproducible experimental protocol (paper_v1) with per-equation, per-seed tuning for both ACRP and CAGrad, and (iii) extensive numerical comparisons on viscous Burgers, stiff advection-diffusion, and Fisher-KPP across three seeds, including solution fields, localized error metrics, and documented failure modes.
+
+We believe the work fits the scope of Numerical Algorithms because it proposes a new training algorithm for PDE-constrained learning and backs it with substantial, carefully controlled computational experiments rather than a minor variant of an existing method.
+
+This manuscript has not been published elsewhere and is not under consideration by another journal. All authors have approved the submission.
+
+Corresponding author:
+Prof. Ruoxia Yao
+School of Artificial Intelligence and Computer Science
+Shaanxi Normal University, Xi'an, Shaanxi, China
+E-mail: ryao@snnu.edu.cn
+
+Sincerely,
+
+Taochao Jiang (on behalf of all authors)

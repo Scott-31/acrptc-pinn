@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\newtheorem{remark}{Remark}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+\makeatletter
+\let\@afterindentfalse\@afterindenttrue
+\makeatother
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{5}
+\setcounter{totalnumber}{10}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\newcommand{\keywords}[1]{\par\smallskip\noindent\textbf{Keywords:} #1}
+\newcommand{\pacs}[1]{\par\smallskip\noindent\textbf{PACS:} #1}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{Asymmetric Constraint Repair for Gradient Combination in Physics-Informed Neural Networks}
+\author{Taochao Jiang$^{1}$ \and Ruoxia Yao$^{1,*}$\\[6pt]
+\small $^1$School of Artificial Intelligence and Computer Science, Shaanxi Normal University, Xi'an, Shaanxi, China\\[6pt]
+\small \textbf{E-mail:} \href{mailto:tcjiang@snnu.edu.cn}{\nolinkurl{tcjiang@snnu.edu.cn}} \quad (T.~Jiang)\\[2pt]
+\small \textbf{E-mail:} \href{mailto:rxyao@snnu.edu.cn}{\nolinkurl{rxyao@snnu.edu.cn}} \quad (R.~Yao, corresponding author)}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Physics-informed neural networks (PINNs) train a neural field by penalizing PDE residuals and boundary data, yet the associated task gradients frequently conflict. Gradient surgery methods such as PCGrad and CAGrad treat residual and boundary terms symmetrically; in PINNs, however, the residual is the primary physics objective and boundary terms act as constraints. We propose \emph{Asymmetric Constraint Repair} (ACRP), which orthogonally decomposes the boundary gradient with respect to the PDE gradient, activates repair only when their inner product is negative, and applies a closed-form coefficient $\beta^\star$ that minimally shortens the harmful parallel component while preserving the perpendicular part. ACRP operates on gradients only: the loss $L_{\mathrm{pde}}+L_{\mathrm{bc}}$ and its scalar weights are held fixed, so the method is complementary to adaptive loss balancing rather than an implicit reweighting scheme. Under reproducible protocol \texttt{paper\_v1}, we tune ACRP (70 configurations) and CAGrad (12 values) per equation and seed, then compare joint training, PCGrad, tuned CAGrad, and tuned ACRP on viscous Burgers, stiff advection--diffusion, and Fisher--KPP (three seeds each). Errors are measured by global $\ell_2$ at $t{=}1$ against mesh-refined finite-difference references; an appendix study reports spatial FD convergence and collocation-budget scaling. On nine primary cells ACRP wins seven comparisons versus PCGrad, nine versus joint training, and seven versus tuned CAGrad; on the full twelve-cell grid including a sharper Burgers variant, ACRP wins nine comparisons versus PCGrad.
+\end{abstract}
+
+\keywords{Physics-informed neural networks \and Gradient conflict \and Multi-task learning \and PCGrad \and Numerical experiments}
+
+\pacs{65M99 \and 68T07}
+\input{sections/intro}
+\input{sections/related}
+\input{sections/problem}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/appendix}
+\clearpage
+\section*{Acknowledgments}
+We thank colleagues at Shaanxi Normal University for feedback on the experimental protocol and manuscript. Ruoxia Yao supervised this work.
+
+\section*{Statements and Declarations}
+
+\subsection*{Funding}
+The authors received no specific funding for this work.
+
+\subsection*{Competing interests}
+The authors have no relevant financial or non-financial interests to disclose.
+
+\subsection*{Data availability}
+Scripts implementing protocol \texttt{paper\_v1}, optimizer code (\texttt{acrptc/}), equation definitions (\texttt{pinn/}), tuning logs (\texttt{outputs/tune\_acrp/}), and battle summaries (\texttt{outputs/*/summary\_seed*.json}) are available in the project repository. The aggregation script \texttt{experiments/aggregate\_optimal\_paper.py} reproduces Table~\ref{tab:full12}.
+
+\subsection*{Authors' contributions}
+\textbf{Taochao Jiang:} methodology, software, validation, formal analysis, investigation, data curation, visualization, writing---original draft.
+\textbf{Ruoxia Yao:} supervision, writing---review and editing.
+
+\begin{thebibliography}{99}
+\bibitem{raissi2019pinns} M.~Raissi, P.~Perdikaris, G.~E. Karniadakis. Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations. \emph{J. Comput. Phys.} \textbf{378} (2019) 686--707.
+\bibitem{karniadakis2021physics} G.~E. Karniadakis, I.~G. Kevrekidis, L.~Lu, P.~Perdikaris, S.~Wang, L.~Yang. Physics-informed machine learning. \emph{Nat. Rev. Phys.} \textbf{3} (2021) 422--440.
+\bibitem{wang2021understanding} S.~Wang, Y.~Teng, P.~Perdikaris. Understanding and mitigating gradient flow pathologies in physics-informed neural networks. \emph{SIAM J. Sci. Comput.} \textbf{43} (2021) A3055--A3081.
+\bibitem{wang2022and} S.~Wang, X.~Yu, P.~Perdikaris. When and why PINNs fail to train: A neural tangent kernel perspective. \emph{J. Comput. Phys.} \textbf{449} (2022) 110768.
+\bibitem{wang2022ntk} S.~Wang, H.~Wang, P.~Perdikaris. On the eigenvector bias of Fourier feature networks. \emph{ICML} (2021); see also NTK analyses of PINN training dynamics.
+\bibitem{krishnapriyan2021characterizing} A.~Krishnapriyan \emph{et al.} Characterizing possible failure modes in physics-informed neural networks. \emph{NeurIPS} \textbf{34} (2021) 26548--26560.
+\bibitem{yu2020pcgrad} T.~Yu, S.~Kumar, A.~Gupta, S.~Levine, K.~Hausman, C.~Finn. Gradient surgery for multi-task learning. \emph{NeurIPS} \textbf{33} (2020) 5824--5836.
+\bibitem{liu2021cagrad} B.~Liu, X.~Liu, X.~Jin, P.~Stone, Q.~Liu. Conflict-averse gradient descent for multi-task learning. \emph{NeurIPS} \textbf{34} (2021) 18878--18890.
+\bibitem{chen2018gradnorm} Z.~Chen, V.~Badrinarayanan, C.-Y. Lee, A.~Rabinovich. GradNorm: Gradient normalization for adaptive loss balancing in deep multitask networks. \emph{ICML} (2018) 794--803.
+\bibitem{bischof2021relobralo} R.~Bischof, M.~Kraus. Multi-objective loss balancing for physics-informed deep learning. \emph{arXiv:2110.09813} (2021).
+\end{thebibliography}
+\end{document}

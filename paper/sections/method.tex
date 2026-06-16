@@ -1,0 +1,105 @@
+\section{Asymmetric constraint repair}\label{sec:method}
+\subsection{Parallel--perpendicular decomposition}
+Let $j^2=\|\mathbf{g}_{\mathrm{pde}}\|^2$. Decompose
+\begin{equation}
+\mathbf{v}_\parallel=\frac{\langle\mathbf{g}_{\mathrm{bc}},\mathbf{g}_{\mathrm{pde}}\rangle}{j^2}\mathbf{g}_{\mathrm{pde}},\qquad
+\mathbf{v}_\perp=\mathbf{g}_{\mathrm{bc}}-\mathbf{v}_\parallel,
+\label{eq:decomp}
+\end{equation}
+so $\mathbf{g}_{\mathrm{bc}}=\mathbf{v}_\parallel+\mathbf{v}_\perp$ and $\mathbf{v}_\perp\perp\mathbf{g}_{\mathrm{pde}}$. Write $c_\parallel=\langle\mathbf{v}_\parallel,\mathbf{g}_{\mathrm{pde}}\rangle=\langle\mathbf{g}_{\mathrm{pde}},\mathbf{g}_{\mathrm{bc}}\rangle$.
+
+\subsection{Conflict gate}
+If $c_\parallel\ge0$, set $\widetilde{\mathbf{g}}_{\mathrm{bc}}=\mathbf{g}_{\mathrm{bc}}$. If $c_\parallel<0$, seek $\widetilde{\mathbf{g}}_{\mathrm{bc}}=(1-\beta)\mathbf{v}_\parallel+\mathbf{v}_\perp$.
+
+\subsection{PDE inner-product certificate}
+Require
+\begin{equation}
+\langle\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}},\mathbf{g}_{\mathrm{pde}}\rangle\ge(1-\delta)j^2,
+\label{eq:cert}
+\end{equation}
+with tolerance $\delta\in(0,1)$. Substituting the repaired boundary term and using $\langle\mathbf{v}_\perp,\mathbf{g}_{\mathrm{pde}}\rangle=0$ gives $j^2+(1-\beta)c_\parallel\ge(1-\delta)j^2$. For $c_\parallel<0$ the minimal $\beta$ is
+\begin{equation}
+\beta^\star=\mathrm{clip}\!\left(1-\frac{\delta j^2}{c_\parallel},\,0,\,1\right),\quad
+\beta^\star=0\text{ if }c_\parallel\ge-\delta j^2.
+\label{eq:beta}
+\end{equation}
+Optional EMA smoothing $\beta\leftarrow\lambda\beta_{\mathrm{prev}}+(1-\lambda)\beta^\star$ reduces step noise. Fig.~\ref{fig:schematic} shows the correct vector geometry: $\mathbf{v}_\perp$ is anchored at the tip of $\mathbf{v}_\parallel$, and $\mathbf{g}$ is the head-to-tail sum $\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_acrp_schematic.pdf}
+\caption{ACRP geometry. (a)~Decomposition $\mathbf{g}_{\mathrm{bc}}=\mathbf{v}_\parallel+\mathbf{v}_\perp$ under conflict. (b)~Repair $\widetilde{\mathbf{g}}_{\mathrm{bc}}=(1-\beta)\mathbf{v}_\parallel+\mathbf{v}_\perp$ and final update $\mathbf{g}=\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}}$.}
+\label{fig:schematic}
+\end{figure}
+
+\subsection{Comparison with PCGrad and CAGrad}
+Fig.~\ref{fig:baseline_geom} contrasts joint training, PCGrad, and ACRP in a two-dimensional gradient toy. PCGrad~\cite{yu2020pcgrad} symmetrizes tasks: when $\langle\mathbf{g}_{\mathrm{pde}},\mathbf{g}_{\mathrm{bc}}\rangle<0$, it replaces $\mathbf{g}_{\mathrm{bc}}$ by its projection orthogonal to $\mathbf{g}_{\mathrm{pde}}$ (and symmetrically for the PDE gradient in the two-task case). CAGrad~\cite{liu2021cagrad} computes
+\begin{equation}
+\mathbf{g}_{\mathrm{CAG}} = \mathbf{g}_0 + \lambda^\star \mathbf{u},\quad
+\mathbf{g}_0=\tfrac12(\mathbf{g}_{\mathrm{pde}}+\mathbf{g}_{\mathrm{bc}}),\quad
+\|\mathbf{g}_{\mathrm{CAG}}-\mathbf{g}_0\|\le c\|\mathbf{g}_0\|,
+\end{equation}
+where $\mathbf{u}$ is a unit conflict direction and $\lambda^\star$ solves a one-dimensional problem. ACRP instead asks: what is the smallest coefficient $\beta$ that shortens only the \emph{boundary} component along $\mathbf{g}_{\mathrm{pde}}$ while satisfying~\eqref{eq:cert}? This is a one-sided repair rather than symmetric projection.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_baseline_geometry.pdf}
+\caption{Toy gradient geometry under conflict ($\langle g_{\mathrm{pde}},g_{\mathrm{bc}}\rangle<0$). ACRP retains the perpendicular boundary component and shrinks only $v_\parallel$.}
+\label{fig:baseline_geom}
+\end{figure}
+
+\subsection{Derivation of $\beta^\star$}
+Under conflict, write $\widetilde{\mathbf{g}}_{\mathrm{bc}}=(1-\beta)\mathbf{v}_\parallel+\mathbf{v}_\perp$. Then
+\begin{equation}
+\langle\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}},\mathbf{g}_{\mathrm{pde}}\rangle
+= j^2 + (1-\beta)c_\parallel,
+\end{equation}
+using $\langle\mathbf{v}_\perp,\mathbf{g}_{\mathrm{pde}}\rangle=0$ and $c_\parallel=\langle\mathbf{v}_\parallel,\mathbf{g}_{\mathrm{pde}}\rangle<0$. Imposing~\eqref{eq:cert} yields $(1-\beta)c_\parallel\ge -\delta j^2$, i.e.\ $\beta\ge 1-\delta j^2/c_\parallel$. The minimal feasible $\beta$ is~\eqref{eq:beta}. When $c_\parallel\ge -\delta j^2$, no repair is needed ($\beta^\star=0$). When $c_\parallel\ge 0$, the conflict gate leaves $\mathbf{g}_{\mathrm{bc}}$ unchanged.
+
+\subsection{Optional parallel cap $\rho_\parallel$}
+The implementation supports an optional cap on $\|\mathbf{v}_\parallel\|$ relative to $\|\mathbf{g}_{\mathrm{pde}}\|$ when the conflict gate is disabled. In protocol \texttt{paper\_v1} the conflict gate is always enabled; $\rho_\parallel$ is still searched because it appears in the tuning grid and interacts with confirm-stage selection. The perpendicular cap $\rho_\perp$ was not used ($\texttt{null}$ in all winning configs).
+
+\subsection{Complexity}
+Let $d=|\theta|$. Each training step performs two backward passes ($\mathcal{O}(d)$ each) plus decomposition and $\beta^\star$ computation ($\mathcal{O}(d)$). Memory overhead is one additional gradient vector. This matches PCGrad's per-step cost class.
+
+\subsection{Baseline algorithms}
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.94\linewidth}
+\textbf{Algorithm 2} PCGrad (two tasks)\\
+1. Compute $\mathbf{g}_{\mathrm{pde}},\mathbf{g}_{\mathrm{bc}}$.\\
+2. If $\langle\mathbf{g}_{\mathrm{pde}},\mathbf{g}_{\mathrm{bc}}\rangle<0$: set $\mathbf{g}_{\mathrm{bc}}\leftarrow \mathbf{g}_{\mathrm{bc}}-\frac{\langle\mathbf{g}_{\mathrm{bc}},\mathbf{g}_{\mathrm{pde}}\rangle}{\|\mathbf{g}_{\mathrm{pde}}\|^2}\mathbf{g}_{\mathrm{pde}}$.\\
+3. Symmetrically project $\mathbf{g}_{\mathrm{pde}}$ if needed.\\
+4. $\mathbf{g}\leftarrow\mathbf{g}_{\mathrm{pde}}+\mathbf{g}_{\mathrm{bc}}$; Adam step.
+\end{minipage}}
+\caption{PCGrad baseline.}
+\label{alg:pcgrad}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.94\linewidth}
+\textbf{Algorithm 3} CAGrad (two tasks, radius $c$)\\
+1. Compute $\mathbf{g}_{\mathrm{pde}},\mathbf{g}_{\mathrm{bc}}$; form $\mathbf{g}_0=\tfrac12(\mathbf{g}_{\mathrm{pde}}+\mathbf{g}_{\mathrm{bc}})$.\\
+2. Solve for $\lambda^\star$ such that $\mathbf{g}=\mathbf{g}_0+\lambda^\star\mathbf{u}$ minimizes conflict while $\|\mathbf{g}-\mathbf{g}_0\|\le c\|\mathbf{g}_0\|$.\\
+3. Adam step on $\mathbf{g}$.
+\end{minipage}}
+\caption{CAGrad baseline (tuned $c$ per cell).}
+\label{alg:cagrad}
+\end{figure}
+
+\subsection{Algorithm}
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.94\linewidth}
+\textbf{Algorithm 1} ACRP step (losses fixed to $L_{\mathrm{pde}}+L_{\mathrm{bc}}$)\\
+\textbf{Input:} $\mathcal{L}_{\mathrm{pde}},\mathcal{L}_{\mathrm{bc}}$; hyperparameters $\delta$, optional $\lambda_{\mathrm{EMA}}$, optional $\rho_\parallel$.\\
+1. $\mathbf{g}_{\mathrm{pde}}\leftarrow\nabla\mathcal{L}_{\mathrm{pde}}$, $\mathbf{g}_{\mathrm{bc}}\leftarrow\nabla\mathcal{L}_{\mathrm{bc}}$.\\
+2. Decompose via~\eqref{eq:decomp}; $c_\parallel\leftarrow\langle\mathbf{v}_\parallel,\mathbf{g}_{\mathrm{pde}}\rangle$.\\
+3. \textbf{Conflict gate:} if $c_\parallel<0$, compute $\beta^\star$ from~\eqref{eq:beta}; optional $\beta\leftarrow\lambda_{\mathrm{EMA}}\beta_{\mathrm{prev}}+(1-\lambda_{\mathrm{EMA}})\beta^\star$; set $\widetilde{\mathbf{g}}_{\mathrm{bc}}=(1-\beta)\mathbf{v}_\parallel+\mathbf{v}_\perp$.\\
+4. Else $\widetilde{\mathbf{g}}_{\mathrm{bc}}=\mathbf{g}_{\mathrm{bc}}$.\\
+5. $\mathbf{g}\leftarrow\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}}$; Adam step on $\mathbf{g}$.
+\end{minipage}}
+\caption{ACRP gradient update (Fig.~\ref{fig:schematic}).}
+\label{alg:acrp}
+\end{figure}

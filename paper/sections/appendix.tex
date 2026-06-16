@@ -1,0 +1,107 @@
+\appendix
+\section{Solution-field gallery (primary nine cells)}\label{sec:appheat}
+Figs.~\ref{fig:hmgrid_burgers}--\ref{fig:hmgrid_fisher} show battle heatmaps for all nine primary cells (three seeds per equation). Each panel follows the layout of the main-text showcase figures: FD reference, PCGrad, ACRP, and absolute-error maps.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_heatmap_grid_burgers.pdf}
+\caption{Burgers primary cells (seeds 42, 123, 456).}
+\label{fig:hmgrid_burgers}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_heatmap_grid_adv_diff_stiff.pdf}
+\caption{Advection--diffusion primary cells (seeds 42, 123, 456).}
+\label{fig:hmgrid_adv}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_heatmap_grid_fisher_kpp.pdf}
+\caption{Fisher--KPP primary cells (seeds 42, 123, 456).}
+\label{fig:hmgrid_fisher}
+\end{figure}
+
+\section{Full 12-cell results}\label{sec:app12}
+Table~\ref{tab:full12} lists all twelve cells including Burgers sharp.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Table~3} Full grid: $\ell_{2,\mathrm{global}}^{t=1}$ ($\times10^{-3}$).}
+\label{tab:full12}
+\scriptsize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Equation & Seed & Joint & PCGrad & CAGrad & ACRP\\
+\midrule
+Burgers & 42 & 90.94 & 118.44 & 11.40 & 5.13\\
+Burgers & 123 & 65.58 & 4.08 & 7.18 & 51.65\\
+Burgers & 456 & 9.13 & 19.41 & 3.34 & 5.68\\
+Burgers sharp & 42 & 11.12 & 15.99 & 3.27 & 5.17\\
+Burgers sharp & 123 & 3.24 & 9.23 & 22.38 & 2.78\\
+Burgers sharp & 456 & 91.78 & 33.54 & 26.22 & 46.77\\
+Adv.-diff. & 42 & 3.32 & 3.54 & 2.01 & 0.86\\
+Adv.-diff. & 123 & 2.04 & 2.64 & 1.86 & 1.25\\
+Adv.-diff. & 456 & 10.98 & 0.65 & 1.27 & 0.89\\
+Fisher & 42 & 0.85 & 5.96 & 0.82 & 0.77\\
+Fisher & 123 & 3.90 & 0.77 & 0.72 & 0.59\\
+Fisher & 456 & 0.41 & 1.63 & 1.00 & 0.29\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sharper Burgers variant}\label{sec:appsharp}
+Fig.~\ref{fig:sharp} visualizes appendix errors for $\nu\leftarrow0.88\,\nu_{\mathrm{phys}}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_sharp_appendix.pdf}
+\caption{Burgers sharp appendix results by seed.}
+\label{fig:sharp}
+\end{figure}
+
+\section{ACRP tuning grid}\label{sec:apptune}
+ACRP confirm stage searches $\delta\in\{0.03,0.04,0.05,0.06,0.08,0.10,0.12\}$, $\rho_\parallel\in\{0.5,0.6,0.7,0.8,0.9\}$, EMA$\in\{0,0.9\}$. CAGrad searches $c\in\{0.05,0.1,\ldots,0.6\}$. Screen iteration count is 8000; confirm uses full $n_{\mathrm{iter}}$ from Table~\ref{tab:train}. Table~\ref{tab:tuned9} lists winning hyperparameters for the nine primary cells.
+
+\section{Numerical reference and collocation studies}\label{sec:appnum}
+\subsection{FD spatial convergence}\label{sec:appfd}
+Fig.~\ref{fig:fdconv} verifies that the Burgers FD reference used in evaluation is mesh-converged at $t=1$. The empirical slope on a log--log plot of error versus $\Delta x$ is consistent with second-order spatial accuracy of the explicit viscous integrator.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_fd_mesh_convergence.pdf}
+\caption{Burgers FD reference: $L^2$ error at $t{=}1$ versus mesh spacing $\Delta x$ (reference $N_x{=}1601$).}
+\label{fig:fdconv}
+\end{figure}
+
+\subsection{Collocation-budget scaling}\label{sec:appcolloc}
+Fig.~\ref{fig:colloc} reports Burgers seed~42 with $N_{\mathrm{pde}}\in\{500,1000,2000,4000\}$, proportional IC/BC counts, and $10{,}000$ training iterations. Hyperparameters for ACRP match the tuned values from protocol \texttt{paper\_v1}; joint and PCGrad use default optimizers. Log--log slopes $\alpha$ quantify how rapidly $\ell_{2,\mathrm{global}}^{t=1}$ decreases as collocation budget increases.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_collocation_resolution.pdf}
+\caption{Burgers seed~42: $\ell_{2,\mathrm{global}}^{t=1}$ versus PDE collocation points per step (10\,000 iterations).}
+\label{fig:colloc}
+\end{figure}
+\begin{table}[h]
+\centering
+\caption{Selected hyperparameters after confirm (primary nine cells).}
+\label{tab:tuned9}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Equation & Seed & $\delta$ & $\rho_\parallel$ & EMA & $c_{\mathrm{CAG}}$\\
+\midrule
+Burgers & 42 & 0.03 & 0.5 & 0.9 & 0.45 \\
+Burgers & 123 & 0.03 & 0.5 & 0.9 & 0.60 \\
+Burgers & 456 & 0.03 & 0.5 & 0.0 & 0.50 \\
+Adv.-diff. & 42 & 0.03 & 0.5 & 0.9 & 0.15 \\
+Adv.-diff. & 123 & 0.05 & 0.5 & 0.0 & 0.20 \\
+Adv.-diff. & 456 & 0.03 & 0.5 & 0.0 & 0.25 \\
+Fisher & 42 & 0.05 & 0.5 & 0.9 & 0.40 \\
+Fisher & 123 & 0.03 & 0.5 & 0.0 & 0.25 \\
+Fisher & 456 & 0.12 & 0.5 & 0.9 & 0.50 \\
+\bottomrule
+\end{tabular}
+\end{table}

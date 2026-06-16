@@ -1,0 +1,28 @@
+Dear Editor-in-Chief,
+
+We submit the manuscript entitled "Asymmetric Constraint Repair for Gradient Combination in Physics-Informed Neural Networks" for consideration in Computational and Applied Mathematics.
+
+Physics-informed neural networks (PINNs) combine PDE residual and boundary penalties into a composite loss, but the corresponding task gradients frequently conflict during stochastic gradient descent. Existing gradient surgery methods (PCGrad, CAGrad) treat residual and boundary contributions symmetrically. We argue that this symmetry is physically mismatched: the PDE residual is the primary interior objective, whereas boundary terms enforce constraints. Our method, Asymmetric Constraint Repair (ACRP), orthogonally decomposes the boundary gradient with respect to the PDE gradient, activates repair only when their inner product is negative, and applies a closed-form minimal shrinkage coefficient along the harmful parallel direction while preserving the perpendicular component.
+
+The manuscript contributes (i) a geometry-based gradient combination rule with explicit conflict gating and fixed loss weights (complementary to adaptive loss balancing), (ii) a reproducible experimental protocol (paper_v1) with per-equation, per-seed hyperparameter tuning for both ACRP and CAGrad, and (iii) extensive computational comparisons on viscous Burgers, stiff advection-diffusion, and Fisher-KPP across three random seeds. Errors are reported against mesh-refined finite-difference references; we include localized metrics, solution fields, documented failure modes, an appendix study of spatial FD mesh convergence, and a collocation-budget scaling experiment. On nine primary benchmark cells ACRP outperforms PCGrad in seven comparisons, joint training in nine, and tuned CAGrad in seven; on the full twelve-cell grid (including a sharper Burgers variant) ACRP wins nine comparisons versus PCGrad.
+
+We believe this work fits the scope of Computational and Applied Mathematics because it develops a new computational training algorithm at the interface of applied mathematics and physics-based learning, and substantiates it with carefully controlled numerical experiments rather than a minor heuristic variant of existing multi-task optimizers. The focus is algorithm design and reproducible benchmarking in scientific machine learning, not a new spatial discretization scheme.
+
+This manuscript has not been published elsewhere and is not under consideration by another journal. All authors have approved the submission. Supporting code and result logs will be made available in a public repository upon acceptance (and can be provided to reviewers on request).
+
+Corresponding author:
+Ruoxia Yao
+School of Artificial Intelligence and Computer Science
+Shaanxi Normal University, Xi'an, Shaanxi, China
+E-mail: rxyao@snnu.edu.cn
+
+Sincerely,
+
+Taochao Jiang (on behalf of all authors)
+
+---
+Backup submission (if Numerical Algorithms declines)
+Journal: Computational and Applied Mathematics (Springer)
+Editorial Manager: https://www.editorialmanager.com/coam/
+Journal home: https://link.springer.com/journal/40314
+Manuscript files: same LaTeX bundle as NA submission (no experiment changes required)

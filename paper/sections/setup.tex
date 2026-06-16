@@ -1,0 +1,60 @@
+\section{Experimental setup}\label{sec:setup}
+\subsection{Protocol overview}
+All experiments follow \texttt{paper\_v1} (Fig.~\ref{fig:protocol}). For each of twelve cells (four equation families $\times$ three seeds) we execute:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Screen:} train all ACRP configurations (70 tuples of $\delta$, $\rho_\parallel$, EMA decay) and all CAGrad values ($c\in\{0.05,0.1,\ldots,0.6\}$) for 8000 iterations; record $\ell_{2,\mathrm{global}}^{t=1}$.
+\item \textbf{Confirm:} retrain the top 15 ACRP and top 5 CAGrad candidates at the full equation-specific iteration budget (Table~\ref{tab:train}); select the winner minimizing $\ell_{2,\mathrm{global}}^{t=1}$.
+\item \textbf{Battle:} from scratch, train joint, PCGrad, tuned CAGrad, and tuned ACRP for the full budget with shared architecture, collocation counts, and learning rate.
+\item \textbf{Evaluate:} compute $\ell_{2,\mathrm{global}}^{t=1}$, $\ell_{2,\mathrm{shock}}^{t=1}$, and store JSON summaries.
+\end{enumerate}
+Joint and PCGrad have no gradient-layer hyperparameters. CAGrad and ACRP are \emph{both} tuned per $(\mathrm{equation},\mathrm{seed})$ before battle; only the search dimension differs (12 vs.\ 70 screen configs).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_protocol_flow.pdf}
+\caption{Experimental pipeline per cell under protocol \texttt{paper\_v1}. Tuning and battle optimize the same evaluation metric.}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{Compute budget}
+Table~\ref{tab:compute} summarizes the tuning and battle cost per cell. Across 12 cells the screen stage runs $12\times(70+12)=984$ short trainings at 8k iterations; confirm runs up to $12\times(15+5)=240$ full-budget trainings; battle adds $12\times 4=48$ full-budget runs. This structure ensures fair comparison: CAGrad and ACRP each receive dedicated calibration before the final four-way evaluation.
+
+\begin{table}[t]
+\centering
+\caption{Compute budget per cell (iterations $\times$ runs).}
+\label{tab:compute}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Stage & Iterations & Runs per cell\\
+\midrule
+ACRP screen & 8\,000 & 70\\
+CAGrad screen & 8\,000 & 12\\
+ACRP confirm & full $n_{\mathrm{iter}}$ & $\le 15$\\
+CAGrad confirm & full $n_{\mathrm{iter}}$ & $\le 5$\\
+Battle (each method) & full $n_{\mathrm{iter}}$ & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Software and hardware}
+Experiments use PyTorch with automatic differentiation. Code is organized as \texttt{acrptc/} (optimizer), \texttt{pinn/} (equations), and \texttt{experiments/} (protocol scripts). Random seeds fix weight initialization only; collocation resampling introduces run-to-run variance. Training was performed on GPU workstations; wall-clock time per full-budget Burgers battle is on the order of minutes per method.
+
+\subsection{Benchmark PDEs}
+\textbf{Burgers} and \textbf{Fisher--KPP} use $\mathcal{L}=\mathcal{L}_{\mathrm{pde}}+\mathcal{L}_{\mathrm{bc}}$. \textbf{Advection--diffusion} uses $\mathcal{L}=\mathcal{L}_{\mathrm{pde}}+8\,\mathcal{L}_{\mathrm{bc}}$ (fixed $\lambda_{\mathrm{bc}}=8$). \textbf{Burgers sharp} (appendix) scales $\nu\leftarrow 0.88\,\nu_{\mathrm{phys}}$ to steepen shocks; it is excluded from primary headline counts.
+
+\subsection{Tuning grids}
+ACRP screen grid: $\delta\in\{0.03,0.04,0.05,0.06,0.08,0.10,0.12\}$, $\rho_\parallel\in\{0.5,0.6,0.7,0.8,0.9\}$, EMA$\in\{0,0.9\}$ (70 combinations). CAGrad screen: $c\in\{0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6\}$. Fig.~\ref{fig:tuned} shows the selected $(\delta,\rho_\parallel)$ and $c$ for each primary cell.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_tuned_hyperparams.pdf}
+\caption{Per-cell tuned hyperparameters after confirm stage (nine primary cells).}
+\label{fig:tuned}
+\end{figure}
+
+\subsection{Primary vs.\ appendix cells}
+The \textbf{primary} paper reports nine cells: Burgers, advection--diffusion, and Fisher with seeds $\{42,123,456\}$. The \textbf{appendix} adds Burgers sharp with the same seeds (12 cells total). Headline win rates use the nine-cell subset unless stated otherwise.
+
+\subsection{Reproducibility and battle reruns}
+Weight initialization is fixed by seed; collocation is resampled every step. We repeated battle training on three cells that lost to PCGrad (Burgers~123, Burgers sharp~456, adv-diff~456) with identical tuned hyperparameters; outcomes were unchanged. JSON summaries, tuning logs, and protocol constants (\texttt{experiments/protocol.py}) are archived in the project repository.

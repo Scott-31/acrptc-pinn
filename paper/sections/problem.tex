@@ -1,0 +1,75 @@
+\section{Problem formulation}\label{sec:problem}
+\subsection{PINN losses}
+Let $u_\theta$ be a neural field on $\Omega\times[0,T]$. Collocation points $\{(x_i^r,t_i^r)\}_{i=1}^{N_r}$ define
+\begin{equation}
+\mathcal{L}_{\mathrm{pde}}(\theta)=\frac{1}{N_r}\sum_{i=1}^{N_r}\big|r_\theta(x_i^r,t_i^r)\big|^2,\qquad
+\mathcal{L}_{\mathrm{bc}}(\theta)=\mathcal{L}_{\mathrm{ic}}(\theta)+\mathcal{L}_{\mathrm{dir}}(\theta).
+\label{eq:loss}
+\end{equation}
+For Burgers we use $\mathcal{L}=\mathcal{L}_{\mathrm{pde}}+\mathcal{L}_{\mathrm{bc}}$. For advection--diffusion and Fisher--KPP we use $\mathcal{L}=\mathcal{L}_{\mathrm{pde}}+\lambda_{\mathrm{bc}}\mathcal{L}_{\mathrm{bc}}$ with fixed $\lambda_{\mathrm{bc}}$ (8 and 20 in our code). No teacher fitting or gradient penalty terms are added.
+
+\subsection{Benchmark PDEs}
+We solve three one-dimensional parabolic problems on $x\in[-1,1]$, $t\in[0,1]$. Table~\ref{tab:train} lists iteration budgets and network sizes; exact coefficients follow the implementation.
+
+\textbf{Viscous Burgers.}
+\begin{equation}
+u_t + u u_x = \nu u_{xx},\quad \nu=\frac{0.01}{\pi},\quad u(x,0)=-\sin(\pi x),\quad u(\pm1,t)=0.
+\label{eq:burgers}
+\end{equation}
+Shock formation near $t\approx 0.3$ creates steep gradients that stress optimizers.
+
+\textbf{Stiff advection--diffusion.}
+\begin{equation}
+u_t + c u_x = \nu u_{xx},\quad c=1,\;\nu=0.022,\quad u(x,0)=\exp\!\left(-\frac{(x-0.26)^2}{2\cdot 0.10^2}\right),
+\end{equation}
+with homogeneous Dirichlet boundaries enforced via the ansatz $u=(1-x^2)\hat u_\theta(x,t)$. The effective Péclet number $cL/\nu$ is large, yielding sharp interior layers.
+
+\textbf{Fisher--KPP.}
+\begin{equation}
+u_t = D u_{xx} + r u(1-u),\quad D=0.05,\; r=3,\quad u(x,0)=\tfrac12(1+\cos(\pi x)),\quad u(\pm1,t)=0.
+\end{equation}
+This smooth reaction--diffusion front contrasts with the shock-dominated Burgers case.
+
+\subsection{Network architecture}
+Each $u_\theta$ is a fully connected network with four hidden layers of width $w$ (Table~\ref{tab:train}), $\tanh$ activation, and inputs $(x,t)$. We use Xavier/Glorot initialization controlled by the experiment seed. For advection--diffusion the hard Dirichlet ansatz eliminates boundary collocation on $x=\pm1$; Burgers and Fisher use soft Dirichlet penalties on boundary collocation points.
+
+\subsection{Collocation and optimization}
+Each iteration samples $N_{\mathrm{pde}}$ residual points and $N_{\mathrm{ic}}$ initial-condition points uniformly from the space--time domain (and $t=0$ slice for IC). Points are \emph{resampled every step} via uniform random draws; only network weights are seed-controlled. Optimization uses Adam with learning rate from Table~\ref{tab:train} and $\epsilon=10^{-16}$. Gradient combination rules (joint, PCGrad, CAGrad, ACRP) replace the default sum of task gradients before the Adam update.
+
+\subsection{Finite-difference references}\label{sec:fdref}
+The metric $\ell_{2,\mathrm{global}}^{t=1}$ compares $u_\theta(\cdot,1)$ to a finite-difference (FD) reference on a uniform spatial grid. For Burgers we use an explicit viscous scheme with $\nu$ as in~\eqref{eq:burgers}; advection--diffusion and Fisher employ their respective FD solvers in the codebase. Evaluation grids use at least $N_x=801$ nodes; battle references use $N_x\ge 401$.
+
+\paragraph{Spatial accuracy of the FD reference.}
+Because PINN errors are measured against FD solutions, reference bias must be small relative to method differences. For Burgers we refine the spatial mesh ($\Delta x=2/(N_x-1)$) while holding the time integrator fixed; Fig.~\ref{fig:fdconv} plots $\|u_{\Delta x}(\cdot,1)-u_{\mathrm{ref}}(\cdot,1)\|_2$ versus $\Delta x$ on a log--log scale. The observed slope near second order confirms that the FD reference is mesh-converged at the resolutions used in Table~\ref{tab:main}. Advection--diffusion and Fisher references are generated with the same refinement policy in code.
+
+\subsection{Auxiliary metrics}
+In addition to $\ell_{2,\mathrm{global}}^{t=1}$, we log a \emph{localized} error at $t=1$: for Burgers, $\ell_{2,\mathrm{shock}}^{t=1}$ averages only grid points in the top 15\% of $|\partial_x u_{\mathrm{ref}}|$ at $t=1$; for advection--diffusion and Fisher--KPP, $\ell_{2,\mathrm{highgrad}}^{t=1}$ uses the same top-15\% gradient mask on the FD reference. Fig.~\ref{fig:aux} compares global and localized errors for PCGrad versus ACRP.
+
+\begin{table}[t]
+\centering
+\caption{Training configuration per equation (protocol \texttt{paper\_v1}).}
+\label{tab:train}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Equation & $n_{\mathrm{iter}}$ & lr & width & $N_{\mathrm{pde}}$ & $N_{\mathrm{ic}}$ & $\lambda_{\mathrm{bc}}$\\
+\midrule
+Burgers & 20\,000 & $10^{-3}$ & 128 & 2000 & 200 & 1 (implicit)\\
+Adv.-diff. & 31\,000 & $8{\times}10^{-4}$ & 144 & 4000 & 416 & 8\\
+Fisher--KPP & 16\,000 & $10^{-3}$ & 128 & 2400 & 352 & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gradient baselines}
+Denote $\mathbf{g}_{\mathrm{pde}}=\nabla_\theta\mathcal{L}_{\mathrm{pde}}$ and $\mathbf{g}_{\mathrm{bc}}=\nabla_\theta\mathcal{L}_{\mathrm{bc}}$ (including $\lambda_{\mathrm{bc}}$ scaling where applicable). Joint training uses $\mathbf{g}=\mathbf{g}_{\mathrm{pde}}+\mathbf{g}_{\mathrm{bc}}$. PCGrad and CAGrad replace this sum~\cite{yu2020pcgrad,liu2021cagrad}. ACRP constructs $\mathbf{g}=\mathbf{g}_{\mathrm{pde}}+\widetilde{\mathbf{g}}_{\mathrm{bc}}$ as in Section~\ref{sec:method}.
+
+\subsection{Evaluation metric}
+We evaluate on a dense spatial grid at $t=1$:
+\begin{equation}
+\ell_{2,\mathrm{global}}^{t=1}=\sqrt{\frac{1}{N_x}\sum_{j=1}^{N_x}\big(u_\theta(x_j,1)-u_{\mathrm{ref}}(x_j,1)\big)^2},
+\end{equation}
+where $u_{\mathrm{ref}}$ is the FD solution from Section~\ref{sec:fdref}. Lower is better. ACRP \emph{wins} against a baseline in a cell if $\ell_{2,\mathrm{baseline}}/\ell_{2,\mathrm{ACRP}}>1$.
+
+\subsection{Collocation budget and numerical efficiency}\label{sec:colloc}
+Each training step draws $N_{\mathrm{pde}}$ residual collocation points and $N_{\mathrm{ic}}$ initial-condition points (Table~\ref{tab:train}). Unlike $h$-refinement of a finite-element mesh, increasing $N_{\mathrm{pde}}$ changes the \emph{Monte Carlo estimator} of $\mathcal{L}_{\mathrm{pde}}$ and its gradient. We therefore report a collocation-resolution study in Appendix~\ref{sec:appcolloc}: for Burgers seed~42 we scale $N_{\mathrm{pde}}\in\{500,1000,2000,4000\}$ with proportional IC/BC counts and plot $\ell_{2,\mathrm{global}}^{t=1}$ versus $N_{\mathrm{pde}}$ on a log--log scale (Fig.~\ref{fig:colloc}). Empirical slopes $\alpha\approx \partial\log\ell_2/\partial\log N_{\mathrm{pde}}$ characterize \emph{sample efficiency} of each gradient rule under fixed iteration budget. Classical PINN training does not admit a clean $h$-convergence theorem in $N_{\mathrm{pde}}$; the study nonetheless documents whether ACRP extracts more accuracy per collocation sample than joint training or PCGrad at matched cost.

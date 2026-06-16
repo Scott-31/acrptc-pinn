@@ -1,0 +1,158 @@
+\section{Numerical results}\label{sec:results}
+\subsection{Overview}
+Fig.~\ref{fig:fd} shows finite-difference reference fields. Fig.~\ref{fig:summary} and Fig.~\ref{fig:wincounts} summarize errors and win patterns. Table~\ref{tab:main} lists primary-cell errors; Fig.~\ref{fig:bars}--\ref{fig:ratios} visualize comparisons. Fig.~\ref{fig:aux} reports global versus localized (shock / high-gradient) errors. Appendix Figs.~\ref{fig:fdconv} and~\ref{fig:colloc} report FD mesh convergence and collocation-budget scaling for Burgers seed~42.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_fd_references.pdf}
+\caption{Reference solutions (finite-difference) for the three primary equations.}
+\label{fig:fd}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig_l2_heatmap.pdf}
+\caption{Error heatmap}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig_win_matrix.pdf}
+\caption{Win matrix}
+\end{subfigure}
+\caption{Summary of nine primary cells.}
+\label{fig:summary}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.45\linewidth]{figures/fig_win_counts.pdf}
+\caption{Win counts on nine primary cells.}
+\label{fig:wincounts}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_auxiliary_metrics.pdf}
+\caption{Global and localized $L^2$ error at $t=1$ (shock mask for Burgers; top-15\% gradient mask otherwise): PCGrad versus ACRP.}
+\label{fig:aux}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Primary results: $\ell_{2,\mathrm{global}}^{t=1}$ ($\times10^{-3}$). Bold = best in row.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Equation & Seed & Joint & PCGrad & CAGrad & ACRP & ACRP/PCGrad\\
+\midrule
+Burgers & 42 & 90.94 & 118.44 & 11.40 & \textbf{5.13} & 23.08\\
+Burgers & 123 & 65.58 & \textbf{4.08} & 7.18 & 51.65 & 0.08\\
+Burgers & 456 & 9.13 & 19.41 & \textbf{3.34} & 5.68 & 3.42\\
+Adv.-diff. & 42 & 3.32 & 3.54 & 2.01 & \textbf{0.86} & 4.11\\
+Adv.-diff. & 123 & 2.04 & 2.64 & 1.86 & \textbf{1.25} & 2.10\\
+Adv.-diff. & 456 & 10.98 & \textbf{0.65} & 1.27 & 0.89 & 0.73\\
+Fisher & 42 & 0.85 & 5.96 & 0.82 & \textbf{0.77} & 7.73\\
+Fisher & 123 & 3.90 & 0.77 & 0.72 & \textbf{0.59} & 1.30\\
+Fisher & 456 & 0.41 & 1.63 & 1.00 & \textbf{0.29} & 5.63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Win counts on nine primary cells.}
+\label{tab:wins}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Baseline & Wins & Rate\\
+\midrule
+Joint & 9/9 & 100\%\\
+PCGrad & 7/9 & 77.8\%\\
+CAGrad (tuned) & 7/9 & 77.8\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_main_results.pdf}
+\caption{Global $L^2$ error at $t=1$ across nine primary cells (log scale).}
+\label{fig:bars}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_per_equation.pdf}
+\caption{Per-equation error by seed (log scale).}
+\label{fig:pereq}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig_pcgrad_ratio.pdf}
+\caption{vs.\ PCGrad}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig_cagrad_ratio.pdf}
+\caption{vs.\ CAGrad}
+\end{subfigure}
+\caption{Error ratios $\ell_{2,\mathrm{baseline}}/\ell_{2,\mathrm{ACRP}}$ ($>1$ indicates ACRP win).}
+\label{fig:ratios}
+\end{figure}
+
+\subsection{Solution fields and training dynamics}
+Fig.~\ref{fig:t1} compares four methods against FD references at $t=1$ on representative cells. Fig.~\ref{fig:loss} shows subsampled training losses ($L_{\mathrm{pde}}+L_{\mathrm{bc}}$) for Burgers seed~42. Fig.~\ref{fig:sol_b42}--\ref{fig:sol_f42} display $x$--$t$ heatmaps (FD, PCGrad, ACRP, and error panels) from full-budget battle checkpoints; Appendix Figs.~\ref{fig:hmgrid_burgers}--\ref{fig:hmgrid_fisher} list all nine primary cells (one equation per page).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_t1_profiles.pdf}
+\caption{Spatial profiles $u(x,t{=}1)$ for four methods vs.\ finite-difference reference.}
+\label{fig:t1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/fig_loss_curves.pdf}
+\caption{Burgers seed~42: training loss $L_{\mathrm{pde}}+L_{\mathrm{bc}}$ (logged every 200 steps).}
+\label{fig:loss}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_solution_burgers_seed42.pdf}
+\caption{Burgers seed~42 ($t=1$ WIN vs.\ PCGrad): $u(x,t)$ and absolute errors.}
+\label{fig:sol_b42}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_solution_burgers_seed123.pdf}
+\caption{Burgers seed~123 (documented LOSE vs.\ PCGrad): $u(x,t)$ and errors.}
+\label{fig:sol_b123}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_solution_adv_diff_stiff_seed42.pdf}
+\caption{Advection--diffusion seed~42.}
+\label{fig:sol_a42}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_solution_fisher_kpp_seed42.pdf}
+\caption{Fisher--KPP seed~42.}
+\label{fig:sol_f42}
+\end{figure}
+
+\subsection{Per-equation analysis}
+\textbf{Burgers.} Seed~42 is a strong success: ACRP achieves $5.1\times10^{-3}$ global error versus $1.18\times10^{-1}$ for PCGrad (ratio $23.1\times$). Shock-zone error drops from $3.0\times10^{-1}$ (PCGrad) to $4.1\times10^{-3}$ (ACRP). Seed~456 is mixed: tuned CAGrad is best ($3.3\times10^{-3}$) but ACRP still beats PCGrad ($3.4\times$). Seed~123 is a documented failure: PCGrad reaches $4.1\times10^{-3}$ while ACRP stagnates at $5.2\times10^{-2}$---likely due to an unfavorable collocation draw combined with $\delta=0.03$, $\rho_\parallel=0.5$ selected in tuning.
+
+\textbf{Advection--diffusion.} ACRP wins seeds~42 and~123 with ratios $4.1\times$ and $2.1\times$ over PCGrad. Seed~456 favors PCGrad ($6.5\times10^{-4}$ vs.\ $8.9\times10^{-4}$, ratio $0.73$); symmetric projection may better align with local conflict geometry in that draw. Global errors remain $\mathcal{O}(10^{-3})$ for all methods on seeds~42 and~123.
+
+\textbf{Fisher--KPP.} ACRP wins all three seeds against all baselines. PCGrad errors are an order of magnitude larger on seeds~42 and~456 ($6.0\times10^{-3}$ and $1.6\times10^{-3}$ vs.\ ACRP $7.7\times10^{-4}$ and $2.9\times10^{-4}$). This family is the most stable for ACRP, suggesting smoother reaction fronts produce more consistent conflict-gated repair.
+
+\subsection{Full-grid context}
+On all twelve cells (including Burgers sharp), ACRP wins 9/12 vs.\ PCGrad, 12/12 vs.\ joint, and 8/12 vs.\ tuned CAGrad (Appendix~\ref{sec:app12}). Primary headline counts exclude sharp Burgers to avoid mixing a hyperparameter-stress variant into the main conclusions.

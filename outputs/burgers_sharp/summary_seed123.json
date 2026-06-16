@@ -1,0 +1,34 @@
+{
+  "protocol_version": "paper_v1",
+  "nu": 0.0028011269984173585,
+  "nu_scale": 0.88,
+  "n_iter": 20000,
+  "seed": 123,
+  "cagrad_c": 0.35,
+  "acrp_conflict_gate": true,
+  "joint": {
+    "l2_shock_t05": 0.010208062858676266,
+    "l2_global_t05": 0.005498352129610997,
+    "l2_shock_t10": 0.0051194240606357595,
+    "l2_global_t10": 0.003237165613229742
+  },
+  "pcgrad": {
+    "l2_shock_t05": 0.014246325322970209,
+    "l2_global_t05": 0.0077888095014031255,
+    "l2_shock_t10": 0.02324651135411991,
+    "l2_global_t10": 0.009227608550539161
+  },
+  "cagrad": {
+    "l2_shock_t05": 0.038002519388000554,
+    "l2_global_t05": 0.016431225051807906,
+    "l2_shock_t10": 0.05486346156797253,
+    "l2_global_t10": 0.02237722988034333
+  },
+  "acrp": {
+    "l2_shock_t05": 0.011653799748633687,
+    "l2_global_t05": 0.005206892286409434,
+    "l2_shock_t10": 0.006369744327592656,
+    "l2_global_t10": 0.0027810018324720084
+  },
+  "heatmap": "D:\\acrptc-pinn\\outputs\\burgers_sharp\\figures\\fig_xt_seed123_acrp_vs_pcgrad_heatmaps.png"
+}

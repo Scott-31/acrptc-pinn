@@ -1,0 +1,35 @@
+{
+  "protocol_version": "paper_v1",
+  "equation": "adv_diff_stiff",
+  "c_adv": 1.0,
+  "nu_adv": 0.022,
+  "n_iter": 31000,
+  "seed": 456,
+  "cagrad_c": 0.25,
+  "acrp_conflict_gate": true,
+  "joint": {
+    "l2_highgrad_t05": 0.06608821933632189,
+    "l2_global_t05": 0.04099823254003183,
+    "l2_highgrad_t10": 0.02589960978086536,
+    "l2_global_t10": 0.010980332772697013
+  },
+  "pcgrad": {
+    "l2_highgrad_t05": 0.0028401427192155377,
+    "l2_global_t05": 0.0028148611638600333,
+    "l2_highgrad_t10": 0.0016045897520303868,
+    "l2_global_t10": 0.0006519745819774361
+  },
+  "cagrad": {
+    "l2_highgrad_t05": 0.003025975297095494,
+    "l2_global_t05": 0.0028408548061649996,
+    "l2_highgrad_t10": 0.0028082435343900294,
+    "l2_global_t10": 0.0012661528883618222
+  },
+  "acrp": {
+    "l2_highgrad_t05": 0.004932659275578326,
+    "l2_global_t05": 0.004261232434210213,
+    "l2_highgrad_t10": 0.0022186561002680905,
+    "l2_global_t10": 0.0008895778552610017
+  },
+  "heatmap": "D:\\acrptc-pinn\\outputs\\adv_diff_stiff\\figures\\fig_xt_seed456_acrp_vs_pcgrad_heatmaps.png"
+}
